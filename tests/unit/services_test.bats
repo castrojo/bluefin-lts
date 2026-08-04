@@ -202,3 +202,13 @@ teardown() {
     grep -q "PrivateTmp=no" \
         "${TEST_ROOT}/usr/lib/systemd/system/systemd-resolved.service"
 }
+
+@test "services: rechunker ordering override removes local-fs dependency" {
+    DROPIN="${BATS_TEST_DIRNAME}/../../files/usr/lib/systemd/system/rechunker-group-fix.service.d/10-bluefin-lts-ordering.conf"
+    [ -f "${DROPIN}" ]
+    grep -q '^Wants=$' "${DROPIN}"
+    grep -q '^After=$' "${DROPIN}"
+    ! grep -qE '^(Wants|After)=local-fs\.target$' "${DROPIN}"
+    grep -q '^After=bootc-sysusers-shadow-sync\.service$' "${DROPIN}"
+    grep -q '^Before=systemd-sysusers\.service$' "${DROPIN}"
+}

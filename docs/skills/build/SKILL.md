@@ -156,3 +156,14 @@ Verification:
 ## Verification
 
 Use the checklist above and record the command output before review.
+
+### Rechunker ordering compatibility override
+
+`rechunker-group-fix.service` runs early to repair legacy `/etc/gshadow`
+state before `systemd-sysusers.service`. The LTS image carries
+`files/usr/lib/systemd/system/rechunker-group-fix.service.d/10-bluefin-lts-ordering.conf`
+to clear stale `Wants=`/`After=` dependencies on `local-fs.target`, which can
+form a boot ordering cycle during upgrades from legacy-rechunked images. The
+drop-in preserves ordering after `bootc-sysusers-shadow-sync.service` and before
+`systemd-sysusers.service` until the pinned common image contains the corrected
+unit.
